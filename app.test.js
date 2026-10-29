@@ -28,7 +28,7 @@ vm.createContext(context);vm.runInContext(fs.readFileSync(__dirname+'/residentia
 vm.runInContext(`rows=[{'棟別':'B','戶別':'9','樓層':'9','住戶':'B9-9','LINE 暱稱':'Weber','車位':'B1：246'},{'棟別':'B','戶別':'9','樓層':'9','住戶':'B9-9','LINE 暱稱':'另一住戶','車位':''}];renderResults();setFloor('19F');`,context);
 assert.equal(get('viewport').hidden,true);assert.equal(get('floorGrid').hidden,false);
 vm.runInContext("showMark(marks.find(m=>m.key==='B1-246'));",context);
-assert.equal(get('results').hidden,false);assert.equal(get('residentDialog').open,true);
+assert.equal(get('results').hidden,true);assert.equal(get('residentDialog').open,true);
 function textTree(e){return [e.textContent||'',...e.children.map(textTree)].join(' ');}
 assert.ok(textTree(get('detail')).includes('Weber'));assert.ok(textTree(get('detail')).includes('另一住戶'));
 assert.ok(!textTree(get('detail')).includes('沒有符合'));
@@ -128,3 +128,13 @@ for(const [width,height] of [[1600,600],[360,400]]){
  get('fit').onclick();assert.equal(parseFloat(get('stage').style.width),fitted);
 }
 console.log('桌面與手機完整圖面縮放、放大與重設測試通過');
+
+vm.runInContext("rows=[{'棟別':'A','戶別':'1','樓層':'5','住戶':'搜尋測試甲'},{'棟別':'A','戶別':'2','樓層':'5','住戶':'搜尋測試乙'}];$('search').value='';renderResults();welcome();",context);
+assert.equal(get('results').children.length,0);assert.equal(get('residentDialog').open,false);
+get('search').value='搜尋測試';get('searchForm').onsubmit({preventDefault(){}});
+assert.equal(get('results').children.length,2);assert.equal(get('results').hidden,false);assert.equal(get('detail').hidden,true);assert.equal(get('residentDialog').open,true);
+get('results').children[0].onclick();assert.equal(get('results').hidden,true);assert.equal(get('detail').hidden,false);assert.equal(get('backResults').hidden,false);
+get('backResults').onclick();assert.equal(get('results').hidden,false);assert.equal(get('detail').hidden,true);
+get('search').value='無符合資料';get('searchForm').onsubmit({preventDefault(){}});assert.ok(textTree(get('results')).includes('找不到'));
+context.window.residentData.clear();assert.equal(get('results').children.length,0);assert.equal(get('residentDialog').open,false);
+console.log('空白搜尋不列住戶、多筆結果對話框、返回列表、無結果與登出清除測試通過');
