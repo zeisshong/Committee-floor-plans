@@ -117,3 +117,14 @@ vm.runInContext("selectUnit('A1-18');window.residentData.clear();",context);
 assert.equal(get('residentDialog').open,false);assert.ok(!textTree(get('detail')).includes('測試'));
 assert.equal(vm.runInContext("upgradeMarks({mapRevision:5,marks:[]}).filter(m=>m.floor==='B1').length",context),62);
 console.log('B1 標記補齊、搜尋不換樓層、對話框關閉與登出清除測試通過');
+
+// Fit the entire plan in both wide desktop and narrow mobile viewports.
+for(const [width,height] of [[1600,600],[360,400]]){
+ get('viewport').clientWidth=width;get('viewport').clientHeight=height;
+ get('fit').onclick();
+ const fitted=parseFloat(get('stage').style.width);
+ assert.ok(fitted<=width);assert.ok(fitted*1335/1888<=height+0.001);
+ get('plus').onclick();assert.ok(parseFloat(get('stage').style.width)>fitted);
+ get('fit').onclick();assert.equal(parseFloat(get('stage').style.width),fitted);
+}
+console.log('桌面與手機完整圖面縮放、放大與重設測試通過');
