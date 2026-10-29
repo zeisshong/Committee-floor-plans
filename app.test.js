@@ -138,3 +138,10 @@ get('backResults').onclick();assert.equal(get('results').hidden,false);assert.eq
 get('search').value='無符合資料';get('searchForm').onsubmit({preventDefault(){}});assert.ok(textTree(get('results')).includes('找不到'));
 context.window.residentData.clear();assert.equal(get('results').children.length,0);assert.equal(get('residentDialog').open,false);
 console.log('空白搜尋不列住戶、多筆結果對話框、返回列表、無結果與登出清除測試通過');
+
+assert.deepEqual(parkingKeys('B3-019、B3-19、Ｂ３－００１、B2-013'),['B3-19','B3-1','B2-13']);
+vm.runInContext("rows=[{'棟別':'A','戶別':'1','樓層':'4','住戶':'前導零測試','車位':'B3-019'}];showMark(marks.find(m=>m.key==='B3-19'));",context);
+assert.ok(textTree(get('detail')).includes('前導零測試'));assert.ok(!textTree(get('detail')).includes('沒有符合'));
+vm.runInContext("selectUnit('A1-4');",context);assert.ok(textTree(get('detail')).includes('定位 B3-19'));
+for(const query of ['B3-19','B3-019']){get('search').value=query;get('searchForm').onsubmit({preventDefault(){}});assert.equal(get('results').children.length,1);assert.ok(textTree(get('results')).includes('A1-4'));}
+console.log('車位前導零、圖面連結、住戶定位及兩種車位搜尋測試通過');
