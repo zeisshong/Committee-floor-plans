@@ -3808,6 +3808,118 @@ const RESIDENTIAL_MARKS = [
       115,
       114
     ]
+  },
+  {
+    "id": "res-19-A1",
+    "floor": "19F",
+    "label": "A1",
+    "kind": "unit",
+    "key": "A1-19",
+    "verified": true,
+    "box": [
+      331,
+      504,
+      163,
+      120
+    ]
+  },
+  {
+    "id": "res-19-A2",
+    "floor": "19F",
+    "label": "A2",
+    "kind": "unit",
+    "key": "A2-19",
+    "verified": true,
+    "box": [
+      590,
+      504,
+      159,
+      120
+    ]
+  },
+  {
+    "id": "res-19-A3",
+    "floor": "19F",
+    "label": "A3",
+    "kind": "unit",
+    "key": "A3-19",
+    "verified": true,
+    "box": [
+      576,
+      665,
+      182,
+      104
+    ]
+  },
+  {
+    "id": "res-19-A5",
+    "floor": "19F",
+    "label": "A5",
+    "kind": "unit",
+    "key": "A5-19",
+    "verified": true,
+    "box": [
+      322,
+      665,
+      177,
+      104
+    ]
+  },
+  {
+    "id": "res-19-B1",
+    "floor": "19F",
+    "label": "B1",
+    "kind": "unit",
+    "key": "B1-19",
+    "verified": true,
+    "box": [
+      1082,
+      504,
+      159,
+      120
+    ]
+  },
+  {
+    "id": "res-19-B2",
+    "floor": "19F",
+    "label": "B2",
+    "kind": "unit",
+    "key": "B2-19",
+    "verified": true,
+    "box": [
+      1345,
+      504,
+      159,
+      120
+    ]
+  },
+  {
+    "id": "res-19-B3",
+    "floor": "19F",
+    "label": "B3",
+    "kind": "unit",
+    "key": "B3-19",
+    "verified": true,
+    "box": [
+      1327,
+      665,
+      186,
+      104
+    ]
+  },
+  {
+    "id": "res-19-B5",
+    "floor": "19F",
+    "label": "B5",
+    "kind": "unit",
+    "key": "B5-19",
+    "verified": true,
+    "box": [
+      1074,
+      665,
+      177,
+      104
+    ]
   }
 ];
 if(typeof module!=="undefined")module.exports=RESIDENTIAL_MARKS;
