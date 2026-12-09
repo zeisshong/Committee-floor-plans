@@ -1,7 +1,108 @@
 'use strict';
 const HEADERS=['棟別','戶別','樓層','住戶','LINE 暱稱','LINE ID','車位','所有權人','職業領域','專長資源','Notes'];
 const norm=s=>String(s??'').normalize('NFKC').toUpperCase().replace(/[‐‑–—－]/g,'-').replace(/\s/g,'');
-function parseCSV(text){text=text.replace(/^\uFEFF/,'');const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else if(!quoted&&cell!=='')throw Error('CSV 引號格式不正確');else quoted=!quoted;}else if(c===','&&!quoted){row.push(cell);cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell='';}else cell+=c;}if(quoted)throw Error('CSV 有未結束的引號');row.push(cell);if(row.some(x=>x.trim()))rows.push(row);if(!rows.length)throw Error('檔案沒有資料');const headers=rows.shift().map(x=>x.trim());if(!['棟別','戶別','樓層'].every(x=>headers.includes(x)))throw Error('請匯出「住戶資料」分頁，第一列須包含棟別、戶別、樓層');if(new Set(headers).size!==headers.length)throw Error('欄位名稱重複');return rows.map((r,i)=>{if(r.length!==headers.length)throw Error(`第 ${i+2} 列欄位數不一致`);return Object.fromEntries(headers.map((h,j)=>[h,r[j].trim()]));}).filter(r=>HEADERS.slice(3).some(h=>r[h]));}
+
+function parseCSV(text) {
+    text = text.replace(/^\uFEFF/, '');
+
+    const rows = [];
+    let row = [];
+    let cell = '';
+    let quoted = false;
+
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+
+        if (c === '"') {
+            if (quoted && text[i + 1] === '"') {
+                cell += '"';
+                i++;
+            } else if (!quoted && cell !== '') {
+                throw Error('CSV 引號格式不正確');
+            } else {
+                quoted = !quoted;
+            }
+        } else if (c === ',' && !quoted) {
+            row.push(cell);
+            cell = '';
+        } else if ((c === '\n' || c === '\r') && !quoted) {
+            if (c === '\r' && text[i + 1] === '\n') i++;
+
+            row.push(cell);
+
+            if (row.some(x => x.trim())) rows.push(row);
+
+            row = [];
+            cell = '';
+        } else {
+            cell += c;
+        }
+    }
+
+    if (quoted) {
+        throw Error('CSV 有未結束的引號');
+    }
+
+    row.push(cell);
+
+    if (row.some(x => x.trim())) rows.push(row);
+
+    if (!rows.length) {
+        throw Error('試算表沒有資料');
+    }
+
+    // 清理欄位名稱
+    const headers = rows.shift().map(x => x.trim());
+
+    // 驗證必要欄位
+    const required = ['棟別', '戶別', '樓層'];
+
+    const missing = required.filter(
+        h => !headers.includes(h)
+    );
+
+    if (missing.length) {
+        throw Error(
+            '缺少必要欄位：' + missing.join('、')
+        );
+    }
+
+    // 僅保留網站需要使用的欄位
+    // 自動忽略空白欄位及其他額外欄位
+    const used = headers
+        .map((h, i) => ({ h, i }))
+        .filter(({ h }) => HEADERS.includes(h));
+
+    // 僅檢查網站實際使用的欄位是否重複
+    for (const h of HEADERS) {
+        const matches = used.filter(x => x.h === h);
+
+        if (matches.length > 1) {
+            throw Error(
+                '使用中的欄位名稱重複：' +
+                h +
+                '（第 ' +
+                matches.map(x => x.i + 1).join('、') +
+                ' 欄）'
+            );
+        }
+    }
+
+    // 依欄位名稱及原始位置建立住戶資料
+    return rows
+        .map(r => {
+            return Object.fromEntries(
+                used.map(({ h, i }) => [
+                    h,
+                    String(r[i] ?? '').trim()
+                ])
+            );
+        })
+        .filter(r =>
+            HEADERS.slice(3).some(h => r[h])
+        );
+}
+
 function unitKey(r){let u=norm(r['戶別']),b=norm(r['棟別']).replace(/棟$/,''),f=norm(r['樓層']).replace(/樓|F/g,'');if(/^[A-Z]+\d+-\d+$/.test(u))return u;if(!u)return '';if(!u.startsWith(b))u=b+u;return f?`${u}-${f}`:u;}
 function parkingKeys(s){const text=norm(s).replace(/地下([1-9])樓?/g,'B$1').replace(/(B\d+)(?:樓|層|F)?[之_:：#號]*[-]?([0-9]+)/g,'$1-$2');return [...new Set((text.match(/B\d+-\d+/g)||[]).map(key=>key.replace(/-0+(?=\d)/,'-')))];}
 function names(rs,key){return [...new Set(rs.flatMap(r=>[r['住戶'],r['LINE 暱稱'],r['所有權人']]).filter(v=>v&&norm(v)!==norm(key)))];}
