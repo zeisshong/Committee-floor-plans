@@ -107,7 +107,7 @@ if (typeof window !== 'undefined' && window.residentData) {
             const messages = {
                 400: '試算表讀取範圍或請求參數錯誤。',
                 401: '授權已失效，請重新授權。',
-                403: '帳號權限不足，或 Sheets API 尚未啟用。',
+                403: '這個帳號無權讀取試算表，或 Sheets API 尚未啟用。',
                 404: '找不到指定的 Google 試算表。',
                 429: 'Google API 使用量超過限制。',
                 500: 'Google 伺服器發生內部錯誤。',
