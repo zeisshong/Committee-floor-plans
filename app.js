@@ -51,10 +51,9 @@ function parseCSV(text) {
         throw Error('試算表沒有資料');
     }
 
-    // 清理欄位名稱
     const headers = rows.shift().map(x => x.trim());
 
-    // 驗證必要欄位
+    // 保留必要欄位驗證
     const required = ['棟別', '戶別', '樓層'];
 
     const missing = required.filter(
@@ -63,17 +62,16 @@ function parseCSV(text) {
 
     if (missing.length) {
         throw Error(
-            '缺少必要欄位：' + missing.join('、')
+            '第一列缺少必要欄位：' + missing.join('、')
         );
     }
 
-    // 僅保留網站需要使用的欄位
-    // 自動忽略空白欄位及其他額外欄位
+    // 忽略空白欄位及網站不使用的額外欄位
     const used = headers
         .map((h, i) => ({ h, i }))
         .filter(({ h }) => HEADERS.includes(h));
 
-    // 僅檢查網站實際使用的欄位是否重複
+    // 僅檢查網站使用的欄位是否重複
     for (const h of HEADERS) {
         const matches = used.filter(x => x.h === h);
 
@@ -88,9 +86,17 @@ function parseCSV(text) {
         }
     }
 
-    // 依欄位名稱及原始位置建立住戶資料
     return rows
-        .map(r => {
+        .map((r, index) => {
+
+            // 保留原有欄位數量完整性驗證
+            if (r.length !== headers.length) {
+                throw Error(
+                    '第 ' + (index + 2) +
+                    ' 列欄位數不一致'
+                );
+            }
+
             return Object.fromEntries(
                 used.map(({ h, i }) => [
                     h,
@@ -102,6 +108,8 @@ function parseCSV(text) {
             HEADERS.slice(3).some(h => r[h])
         );
 }
+
+
 
 function unitKey(r){let u=norm(r['戶別']),b=norm(r['棟別']).replace(/棟$/,''),f=norm(r['樓層']).replace(/樓|F/g,'');if(/^[A-Z]+\d+-\d+$/.test(u))return u;if(!u)return '';if(!u.startsWith(b))u=b+u;return f?`${u}-${f}`:u;}
 function parkingKeys(s){const text=norm(s).replace(/地下([1-9])樓?/g,'B$1').replace(/(B\d+)(?:樓|層|F)?[之_:：#號]*[-]?([0-9]+)/g,'$1-$2');return [...new Set((text.match(/B\d+-\d+/g)||[]).map(key=>key.replace(/-0+(?=\d)/,'-')))];}
